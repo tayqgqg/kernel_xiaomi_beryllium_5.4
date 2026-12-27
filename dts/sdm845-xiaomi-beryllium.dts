@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-2.0
+// Device tree minimal untuk boot pertama: hanya mengejar log di ramoops.
+/dts-v1/;
+
+#include <dt-bindings/clock/qcom,gcc-sdm845.h>
+#include "sdm845.dtsi"
+
+/ {
+	model = "Xiaomi Technologies, Inc. Beryllium MP v2.1";
+	compatible = "xiaomi,beryllium", "qcom,sdm845-mtp", "qcom,sdm845", "qcom,mtp";
+
+	/* dipakai bootloader Xiaomi untuk memilih DTB (dari kernel 4.9) */
+	qcom,msm-id = <321 0x20001>;
+	qcom,board-id = <69 0>;
+
+	reserved-memory {
+		/* sama dengan kernel 4.9 dan recovery */
+		ramoops@b0000000 {
+			compatible = "ramoops";
+			reg = <0 0xb0000000 0 0x400000>;
+			record-size = <0x40000>;
+			console-size = <0x40000>;
+			ftrace-size = <0x40000>;
+			pmsg-size = <0x200000>;
+		};
+	};
+};
+
+&gcc {
+	protected-clocks = <GCC_QSPI_CORE_CLK>,
+			   <GCC_QSPI_CORE_CLK_SRC>,
+			   <GCC_QSPI_CNOC_PERIPH_AHB_CLK>,
+			   <GCC_LPASS_Q6_AXI_CLK>,
+			   <GCC_LPASS_SWAY_CLK>;
+};

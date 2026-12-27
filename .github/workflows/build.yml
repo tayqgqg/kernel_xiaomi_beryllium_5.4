@@ -1,4 +1,4 @@
-name: Build kernel 5.4 (tahap 1)
+name: Build kernel 5.4 (tahap 2)
 on:
   push:
   workflow_dispatch:
@@ -7,6 +7,9 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
       - name: Dependensi
         run: |
           sudo apt-get update
@@ -18,15 +21,21 @@ jobs:
         run: |
           set -o pipefail
           export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-
+          cp ../repo/dts/sdm845-xiaomi-beryllium.dts arch/arm64/boot/dts/qcom/
+          echo 'dtb-$(CONFIG_ARCH_QCOM) += sdm845-xiaomi-beryllium.dtb' >> arch/arm64/boot/dts/qcom/Makefile
           make O=out defconfig 2>&1 | tee ../build.log
+          scripts/kconfig/merge_config.sh -m -O out out/.config ../repo/config/beryllium.fragment 2>&1 | tee -a ../build.log
+          make O=out olddefconfig 2>&1 | tee -a ../build.log
+          while IFS= read -r c; do grep -qx "$c" out/.config || { echo "Config hilang: $c" | tee -a ../build.log; exit 1; }; done < ../repo/config/beryllium.fragment
           make O=out -j"$(nproc)" Image.gz dtbs 2>&1 | tee -a ../build.log
+          cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > out/arch/arm64/boot/Image.gz-dtb
       - name: Simpan hasil
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel54-tahap1
+          name: kernel54-tahap2
           path: |
             build.log
             kernel/out/.config
-            kernel/out/arch/arm64/boot/Image.gz
+            kernel/out/arch/arm64/boot/Image.gz-dtb
             kernel/out/arch/arm64/boot/dts/qcom/sdm845*.dtb
