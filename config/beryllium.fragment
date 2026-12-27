@@ -2,12 +2,8 @@
 CONFIG_LTO_NONE=y
 # CONFIG_CFI_CLANG is not set
 CONFIG_FB=y
-CONFIG_FB_SIMPLE=y
 CONFIG_VT=y
 CONFIG_VT_CONSOLE=y
-CONFIG_FRAMEBUFFER_CONSOLE=y
-CONFIG_FONTS=y
-CONFIG_FONT_TER16x32=y
 CONFIG_PSTORE=y
 CONFIG_PSTORE_CONSOLE=y
 CONFIG_PSTORE_PMSG=y
@@ -17,3 +13,6 @@ CONFIG_PANIC_TIMEOUT=0
 # CONFIG_QCA_CLD_WLAN is not set
 # Touch Sony butuh header dari techpack yang tidak ada
 # CONFIG_INPUT_TOUCHSCREEN is not set
+# Tahap 26: layar ditulis tes_layar.c, fbcon dimatikan agar tidak menimpa
+# CONFIG_FB_SIMPLE is not set
+# CONFIG_FRAMEBUFFER_CONSOLE is not set
