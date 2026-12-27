@@ -1,4 +1,4 @@
 # Eksperimen kernel 5.4 untuk POCO F1 (beryllium)
 
-Tahap 19: tampilkan log kernel di layar (simple-framebuffer).
+Tahap 21: nyalakan penyimpanan UFS.
 Zip ini TIDAK akan masuk ke sistem. Backup boot.img dulu.

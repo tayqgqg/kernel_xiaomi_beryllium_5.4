@@ -3,6 +3,8 @@
 /dts-v1/;
 
 #include <dt-bindings/clock/qcom,gcc-sdm845.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/regulator/qcom,rpmh-regulator.h>
 #include "sdm845.dtsi"
 
 / {
@@ -86,4 +88,75 @@
 
 &dispcc {
 	status = "disabled";
+};
+
+/* tahap 21: penyimpanan UFS (diambil dari device tree beryllium Linaro, pundiramit/linux) */
+&apps_rsc {
+	pm8998-rpmh-regulators {
+		compatible = "qcom,pm8998-rpmh-regulators";
+		qcom,pmic-id = "a";
+
+		vreg_l1a_0p875: ldo1 {
+			regulator-min-microvolt = <880000>;
+			regulator-max-microvolt = <880000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l20a_2p95: ldo20 {
+			regulator-min-microvolt = <2960000>;
+			regulator-max-microvolt = <2968000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l26a_1p2: ldo26 {
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-boot-on;
+		};
+	};
+};
+
+&ufs_mem_hc {
+	status = "okay";
+	reset-gpios = <&tlmm 150 GPIO_ACTIVE_LOW>;
+	vcc-supply = <&vreg_l20a_2p95>;
+	vcc-max-microamp = <800000>;
+};
+
+&ufs_mem_phy {
+	status = "okay";
+	vdda-phy-supply = <&vreg_l1a_0p875>;
+	vdda-pll-supply = <&vreg_l26a_1p2>;
+};
+
+/* peta memori firmware dari downstream */
+/delete-node/ &adsp_mem;
+/delete-node/ &wlan_msa_mem;
+/delete-node/ &mpss_region;
+/delete-node/ &venus_mem;
+/delete-node/ &cdsp_mem;
+/delete-node/ &mba_region;
+/delete-node/ &slpi_mem;
+/delete-node/ &spss_mem;
+/delete-node/ &rmtfs_mem;
+
+/ {
+	reserved-memory {
+		memory@88f00000 { reg = <0 0x88f00000 0 0x1a00000>; no-map; };
+		adsp_mem: memory@8c500000 { reg = <0 0x8c500000 0 0x1e00000>; no-map; };
+		wlan_msa_mem: memory@8e300000 { reg = <0 0x8e300000 0 0x100000>; no-map; };
+		mpss_region: memory@8e400000 { reg = <0 0x8e400000 0 0x7800000>; no-map; };
+		venus_mem: memory@95c00000 { reg = <0 0x95c00000 0 0x500000>; no-map; };
+		cdsp_mem: memory@96100000 { reg = <0 0x96100000 0 0x800000>; no-map; };
+		mba_region: memory@96900000 { reg = <0 0x96900000 0 0x200000>; no-map; };
+		slpi_mem: memory@96b00000 { reg = <0 0x96b00000 0 0x1400000>; no-map; };
+		rmtfs_mem: memory@f6301000 {
+			compatible = "qcom,rmtfs-mem";
+			reg = <0 0xf6301000 0 0x200000>;
+			no-map;
+			qcom,client-id = <1>;
+			qcom,vmid = <15>;
+		};
+	};
 };
