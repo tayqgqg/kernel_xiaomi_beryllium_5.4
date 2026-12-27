@@ -1,4 +1,4 @@
-name: Build kernel 5.4 (tahap 9)
+name: Build kernel 5.4 (tahap 10)
 on:
   push:
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel54-tahap9-log
+          name: kernel54-tahap10-log
           path: |
             build.log
             kernel/out/.config
@@ -50,5 +50,5 @@ jobs:
       - name: Simpan zip flash
         uses: actions/upload-artifact@v4
         with:
-          name: TES-log-kernel54
+          name: TES-beacon-kernel54
           path: ak3/
