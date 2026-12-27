@@ -1,4 +1,4 @@
-name: Build kernel 5.4 (tahap 4)
+name: Build kernel 5.4 (tahap 5)
 on:
   push:
   workflow_dispatch:
@@ -21,6 +21,7 @@ jobs:
         run: |
           set -o pipefail
           export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-
+          python3 ../repo/beacon.py
           cp ../repo/dts/sdm845-xiaomi-beryllium.dts arch/arm64/boot/dts/qcom/
           echo 'dtb-$(CONFIG_ARCH_QCOM) += sdm845-xiaomi-beryllium.dtb' >> arch/arm64/boot/dts/qcom/Makefile
           make O=out defconfig 2>&1 | tee ../build.log
@@ -33,7 +34,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel54-tahap4-log
+          name: kernel54-tahap5-log
           path: |
             build.log
             kernel/out/.config
@@ -49,5 +50,5 @@ jobs:
       - name: Simpan zip flash
         uses: actions/upload-artifact@v4
         with:
-          name: TES-kernel54-beryllium
+          name: TES-beacon-kernel54
           path: ak3/
