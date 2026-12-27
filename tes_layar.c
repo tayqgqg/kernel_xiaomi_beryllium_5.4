@@ -5,6 +5,7 @@
 #include <linux/init.h>
 #include <linux/io.h>
 #include <linux/kernel.h>
+#include <linux/timer.h>
 
 #define LEBAR	1080
 #define TINGGI	2246
@@ -71,6 +72,23 @@ static struct console tes_console = {
 	.index	= -1,
 };
 
+/* kotak kedip: tanda timer di kernel masih jalan */
+static struct timer_list denyut;
+
+static void berdenyut(struct timer_list *t)
+{
+	static bool nyala;
+	int x, y;
+
+	nyala = !nyala;
+	for (y = 60; y < 100; y++)
+		for (x = 120; x < 160; x++)
+			writel_relaxed(nyala ? 0xff00ff00 : 0xff000000,
+				       fb + (y * LEBAR + x) * 4);
+	wmb();
+	mod_timer(&denyut, jiffies + HZ / 2);
+}
+
 void __init tes_layar_init(void)
 {
 	fb = ioremap_wc(0x9d400000, LEBAR * TINGGI * 4);
@@ -79,4 +97,6 @@ void __init tes_layar_init(void)
 	memset_io(fb, 0, LEBAR * TINGGI * 4);
 	register_console(&tes_console);
 	pr_emerg("tes: layar aktif\n");
+	timer_setup(&denyut, berdenyut, 0);
+	mod_timer(&denyut, jiffies + HZ / 2);
 }

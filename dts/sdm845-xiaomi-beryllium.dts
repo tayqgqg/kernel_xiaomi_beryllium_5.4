@@ -10,6 +10,11 @@
 	qcom,board-id = <69 0>;
 
 	reserved-memory {
+		ramdump_fb_region@af000000 {
+			reg = <0 0xaf000000 0 0x1000000>;
+			no-map;
+		};
+
 		ramoops@b0000000 {
 			compatible = "ramoops";
 			reg = <0 0xb0000000 0 0x400000>;
@@ -17,6 +22,7 @@
 			console-size = <0x40000>;
 			ftrace-size = <0x40000>;
 			pmsg-size = <0x200000>;
+			no-map;
 		};
 	};
 };
@@ -50,4 +56,45 @@
 /* tanpa no-map, simplefb tidak bisa memetakan wilayah splash (dianggap RAM biasa) */
 &cont_splash_memory {
 	no-map;
+};
+
+/* peta memori firmware Xiaomi (dari DTB beryllium), beda dengan board referensi Qualcomm */
+&xbl_region {
+	reg = <0 0x85d00000 0 0x200000>;
+};
+
+&removed_region1 {
+	reg = <0 0x86200000 0 0x4700000>;
+};
+
+&pil_adsp_mem {
+	reg = <0 0x8c500000 0 0x1e00000>;
+};
+
+&wlan_fw_region {
+	reg = <0 0x8e300000 0 0x100000>;
+};
+
+&pil_modem_mem {
+	reg = <0 0x8e400000 0 0x7800000>;
+};
+
+&pil_video_mem {
+	reg = <0 0x95c00000 0 0x500000>;
+};
+
+&pil_cdsp_mem {
+	reg = <0 0x96100000 0 0x800000>;
+};
+
+&pil_mba_mem {
+	reg = <0 0x96900000 0 0x200000>;
+};
+
+&pil_slpi_mem {
+	reg = <0 0x96b00000 0 0x1400000>;
+};
+
+&pil_spss_mem {
+	reg = <0 0x97f00000 0 0x100000>;
 };

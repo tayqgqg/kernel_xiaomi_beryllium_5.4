@@ -29,3 +29,16 @@ patch('init/main.c', 'asmlinkage __visible void __init start_kernel(void)',
       'asmlinkage __visible void __init start_kernel(void)')
 patch('init/main.c', '\tconsole_init();\n', '\tconsole_init();\n\ttes_layar_init();\n')
 patch('init/main.c', 'bool initcall_debug;', 'bool initcall_debug = true;')
+
+# Tahap 27: penanda di antara initcall awal dan menyalakan CPU lain
+def tanda(f, baris, nama):
+    patch(f, baris, '\tpr_emerg("tes: mulai %s\\n");\n' % nama + baris)
+
+tanda('init/main.c', '\tlockup_detector_init();\n', 'lockup_detector_init')
+tanda('init/main.c', '\tsmp_init();\n\tsched_init_smp();\n', 'smp_init')
+tanda('kernel/smp.c', '\tidle_threads_init();\n', 'idle_threads_init')
+tanda('kernel/smp.c', '\tcpuhp_threads_init();\n', 'cpuhp_threads_init')
+patch('kernel/smp.c', '\t\t\tcpu_up(cpu);\n',
+      '\t\t{\n\t\t\tpr_emerg("tes: cpu_up %u\\n", cpu);\n\t\t\tcpu_up(cpu);\n\t\t}\n')
+tanda('init/main.c', '\tsched_init_smp();\n', 'sched_init_smp')
+tanda('init/main.c', '\tpage_alloc_init_late();\n', 'page_alloc_init_late')
