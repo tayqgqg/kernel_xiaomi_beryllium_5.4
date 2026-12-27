@@ -1,0 +1,32 @@
+name: Build kernel 5.4 (tahap 1)
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Dependensi
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi bc bison flex libssl-dev libelf-dev
+      - name: Ambil source
+        run: git clone --depth 1 -b android12-5.4-lts https://github.com/aosp-mirror/kernel_common kernel
+      - name: Build
+        working-directory: kernel
+        run: |
+          set -o pipefail
+          export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-
+          make O=out defconfig 2>&1 | tee ../build.log
+          make O=out -j"$(nproc)" Image.gz dtbs 2>&1 | tee -a ../build.log
+      - name: Simpan hasil
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel54-tahap1
+          path: |
+            build.log
+            kernel/out/.config
+            kernel/out/arch/arm64/boot/Image.gz
+            kernel/out/arch/arm64/boot/dts/qcom/sdm845*.dtb
