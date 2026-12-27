@@ -12,3 +12,11 @@ asm = '''		if (level == %d)
 				     ::: "x0", "x1", "x2", "x3", "memory");
 ''' % LEVEL
 open(p, 'w').write(s[:j] + asm + s[j:])
+
+# Uji tahap 15: jangan matikan clock dan power domain yang dianggap tak terpakai
+for f, v in (('drivers/clk/clk.c', 'clk_ignore_unused'),
+             ('drivers/base/power/domain.c', 'pd_ignore_unused')):
+    s = open(f).read()
+    old = 'static bool %s;' % v
+    assert s.count(old) == 1, f
+    open(f, 'w').write(s.replace(old, 'static bool %s = true;' % v))
