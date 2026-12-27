@@ -1,5 +1,5 @@
 # Uji sementara: matikan HP (PSCI SYSTEM_OFF) setelah satu tingkat initcall selesai
-LEVEL = 3  # 0 pure, 1 core, 2 postcore, 3 arch, 4 subsys, 5 fs, 6 device, 7 late
+LEVEL = 4  # 0 pure, 1 core, 2 postcore, 3 arch, 4 subsys, 5 fs, 6 device, 7 late
 p = 'init/main.c'
 s = open(p).read()
 mark = '\t\tdo_initcall_level(level, command_line);\n'
