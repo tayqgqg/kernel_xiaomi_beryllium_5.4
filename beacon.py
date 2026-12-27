@@ -21,21 +21,22 @@ for f, v in (('drivers/clk/clk.c', 'clk_ignore_unused'),
     assert s.count(old) == 1, f
     open(f, 'w').write(s.replace(old, 'static bool %s = true;' % v))
 
-# Tahap 18: jalankan init, lalu panic setelah 30 detik agar log tersimpan di ramoops
-f = 'init/main.c'
-s = open(f).read()
-func = 'static int __ref kernel_init(void *unused)\n'
-mark = '\tif (ramdisk_execute_command) {\n\t\tret = run_init_process(ramdisk_execute_command);\n'
-assert s.count(func) == 1 and s.count(mark) == 1
-work = """#include <linux/workqueue.h>
+# Tahap 19: tampilkan log kernel di layar
+def patch(f, old, new):
+    s = open(f).read()
+    assert s.count(old) == 1, (f, old)
+    open(f, 'w').write(s.replace(old, new))
 
-static void beacon_panic(struct work_struct *w)
-{
-\tpanic("beacon: 30 detik setelah init");
-}
-static DECLARE_DELAYED_WORK(beacon_work, beacon_panic);
-
-"""
-s = s.replace(func, work + func)
-s = s.replace(mark, '\tschedule_delayed_work(&beacon_work, 30 * HZ);\n' + mark)
-open(f, 'w').write(s)
+# bootloader memberi console=ttyMSM0, jadi tambahkan layar (tty0) sebagai console
+patch('init/main.c', '\tconsole_init();\n',
+      '\tadd_preferred_console("tty", 0, NULL);\n\tconsole_init();\n')
+patch('init/main.c', '#include <linux/kernel.h>\n',
+      '#include <linux/kernel.h>\n#include <linux/console.h>\n')
+# tampilkan semua pesan, abaikan loglevel
+patch('kernel/printk/printk.c', 'static bool __read_mostly ignore_loglevel;',
+      'static bool __read_mostly ignore_loglevel = true;')
+# kalau init minta reboot, tahan 10 menit supaya layar bisa difoto
+patch('kernel/reboot.c', '\t/* For safety, we require "magic" arguments. */\n',
+      '\tpr_emerg("beacon: %s minta reboot, ditahan 10 menit\\n", current->comm);\n'
+      '\tschedule_timeout_uninterruptible(600 * HZ);\n\n'
+      '\t/* For safety, we require "magic" arguments. */\n')

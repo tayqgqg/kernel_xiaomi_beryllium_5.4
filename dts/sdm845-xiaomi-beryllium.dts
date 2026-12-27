@@ -55,3 +55,35 @@
 &tlmm {
 	gpio-reserved-ranges = <0 4>, <81 4>;
 };
+
+/* tampilkan log di framebuffer splash bootloader */
+/ {
+	chosen {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		framebuffer@9d400000 {
+			compatible = "simple-framebuffer";
+			reg = <0 0x9d400000 0 (1080 * 2246 * 4)>;
+			width = <1080>;
+			height = <2246>;
+			stride = <(1080 * 4)>;
+			format = "a8r8g8b8";
+			status = "okay";
+		};
+	};
+};
+
+/* jangan sentuh hardware layar, agar tampilan dari bootloader tetap hidup */
+&apps_smmu {
+	status = "disabled";
+};
+
+&mdss {
+	status = "disabled";
+};
+
+&dispcc {
+	status = "disabled";
+};
