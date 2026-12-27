@@ -1,4 +1,4 @@
-name: Build kernel 5.4 (tahap 23)
+name: Build kernel 5.4 (tahap 24)
 on:
   push:
   workflow_dispatch:
@@ -37,7 +37,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel54-tahap23-log
+          name: kernel54-tahap24-log
           path: |
             build.log
             kernel/out/.config

@@ -46,3 +46,8 @@
 &apps_smmu {
 	status = "disabled";
 };
+
+/* tanpa no-map, simplefb tidak bisa memetakan wilayah splash (dianggap RAM biasa) */
+&cont_splash_memory {
+	no-map;
+};
