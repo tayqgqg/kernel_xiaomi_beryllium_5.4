@@ -14,6 +14,23 @@
 	qcom,board-id = <69 0>;
 
 	reserved-memory {
+		/* celah dibanding peta memori kernel 4.9 beryllium */
+		memory@85f00000 {
+			reg = <0 0x85f00000 0 0xc0000>;
+			no-map;
+		};
+
+		memory@97c00000 {
+			reg = <0 0x97c00000 0 0x400000>;
+			no-map;
+		};
+
+		/* framebuffer splash dari bootloader */
+		memory@9d400000 {
+			reg = <0 0x9d400000 0 0x2400000>;
+			no-map;
+		};
+
 		/* sama dengan kernel 4.9 dan recovery */
 		ramoops@b0000000 {
 			compatible = "ramoops";
