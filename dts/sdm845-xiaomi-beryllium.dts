@@ -50,3 +50,8 @@
 			   <GCC_LPASS_Q6_AXI_CLK>,
 			   <GCC_LPASS_SWAY_CLK>;
 };
+
+/* pin yang dikunci firmware; menyentuhnya membuat SoC reset (sama seperti sdm845-mtp) */
+&tlmm {
+	gpio-reserved-ranges = <0 4>, <81 4>;
+};
