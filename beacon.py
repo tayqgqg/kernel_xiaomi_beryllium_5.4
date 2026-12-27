@@ -1,9 +1,9 @@
-# Uji sementara: matikan HP (PSCI SYSTEM_OFF) saat kernel masuk start_kernel
+# Uji sementara: matikan HP (PSCI SYSTEM_OFF) di akhir start_kernel
 p = 'init/main.c'
 s = open(p).read()
-mark = 'char *after_dashes;\n'
-i = s.index('void __init start_kernel(void)')
-j = s.index(mark, i) + len(mark)
+mark = '\tarch_call_rest_init();\n'
+assert s.count(mark) == 1
+j = s.index(mark)
 asm = '''
 	asm volatile("mov x0, #0x0008\\n"
 		     "movk x0, #0x8400, lsl #16\\n"
