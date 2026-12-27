@@ -1,4 +1,4 @@
-name: Build kernel 5.4 (tahap 22)
+name: Build kernel 5.4 (tahap 23)
 on:
   push:
   workflow_dispatch:
@@ -31,13 +31,13 @@ jobs:
           $M aosp_tama_defconfig 2>&1 | tee ../build.log
           scripts/kconfig/merge_config.sh -m -O out out/.config ../repo/config/beryllium.fragment 2>&1 | tee -a ../build.log
           $M olddefconfig 2>&1 | tee -a ../build.log
-          $M -j"$(nproc)" Image.gz dtbs 2>&1 | tee -a ../build.log
+          $M -k -j"$(nproc)" Image.gz dtbs 2>&1 | tee -a ../build.log
           cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > out/arch/arm64/boot/Image.gz-dtb
       - name: Simpan hasil
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel54-tahap22-log
+          name: kernel54-tahap23-log
           path: |
             build.log
             kernel/out/.config

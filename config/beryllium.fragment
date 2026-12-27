@@ -15,3 +15,5 @@ CONFIG_PSTORE_RAM=y
 CONFIG_PANIC_TIMEOUT=0
 # Driver Wi-Fi qcacld tidak ada di repo basis
 # CONFIG_QCA_CLD_WLAN is not set
+# Touch Sony butuh header dari techpack yang tidak ada
+# CONFIG_INPUT_TOUCHSCREEN is not set
