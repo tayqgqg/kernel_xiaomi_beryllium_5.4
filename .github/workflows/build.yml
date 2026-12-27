@@ -1,4 +1,4 @@
-name: Build kernel 5.4 (tahap 2)
+name: Build kernel 5.4 (tahap 3)
 on:
   push:
   workflow_dispatch:
@@ -33,9 +33,21 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel54-tahap2
+          name: kernel54-tahap3-log
           path: |
             build.log
             kernel/out/.config
             kernel/out/arch/arm64/boot/Image.gz-dtb
             kernel/out/arch/arm64/boot/dts/qcom/sdm845*.dtb
+      - name: Kemas AnyKernel3
+        run: |
+          git clone https://github.com/osm0sis/AnyKernel3 ak3
+          git -C ak3 checkout -q 41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1
+          rm -rf ak3/.git ak3/.github ak3/README.md ak3/ramdisk ak3/patch ak3/modules
+          cp repo/anykernel/anykernel.sh ak3/anykernel.sh
+          cp kernel/out/arch/arm64/boot/Image.gz-dtb ak3/
+      - name: Simpan zip flash
+        uses: actions/upload-artifact@v4
+        with:
+          name: TES-kernel54-beryllium
+          path: ak3/
