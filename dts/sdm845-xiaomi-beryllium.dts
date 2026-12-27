@@ -1,39 +1,15 @@
-// SPDX-License-Identifier: GPL-2.0
-// Device tree minimal untuk boot pertama: hanya mengejar log di ramoops.
+// SPDX-License-Identifier: GPL-2.0-only
+/* Tahap 22: device tree minimal beryllium di atas basis downstream 5.4 (Sony Tama) */
 /dts-v1/;
 
-#include <dt-bindings/clock/qcom,gcc-sdm845.h>
-#include <dt-bindings/gpio/gpio.h>
-#include <dt-bindings/regulator/qcom,rpmh-regulator.h>
-#include "sdm845.dtsi"
+#include "sdm845-v2.1.dtsi"
 
 / {
 	model = "Xiaomi Technologies, Inc. Beryllium MP v2.1";
 	compatible = "xiaomi,beryllium", "qcom,sdm845-mtp", "qcom,sdm845", "qcom,mtp";
-
-	/* dipakai bootloader Xiaomi untuk memilih DTB (dari kernel 4.9) */
-	qcom,msm-id = <321 0x20001>;
 	qcom,board-id = <69 0>;
 
 	reserved-memory {
-		/* celah dibanding peta memori kernel 4.9 beryllium */
-		memory@85f00000 {
-			reg = <0 0x85f00000 0 0xc0000>;
-			no-map;
-		};
-
-		memory@97c00000 {
-			reg = <0 0x97c00000 0 0x400000>;
-			no-map;
-		};
-
-		/* framebuffer splash dari bootloader */
-		memory@9d400000 {
-			reg = <0 0x9d400000 0 0x2400000>;
-			no-map;
-		};
-
-		/* sama dengan kernel 4.9 dan recovery */
 		ramoops@b0000000 {
 			compatible = "ramoops";
 			reg = <0 0xb0000000 0 0x400000>;
@@ -45,118 +21,28 @@
 	};
 };
 
-&gcc {
-	protected-clocks = <GCC_QSPI_CORE_CLK>,
-			   <GCC_QSPI_CORE_CLK_SRC>,
-			   <GCC_QSPI_CNOC_PERIPH_AHB_CLK>,
-			   <GCC_LPASS_Q6_AXI_CLK>,
-			   <GCC_LPASS_SWAY_CLK>;
+&chosen {
+	#address-cells = <2>;
+	#size-cells = <2>;
+	ranges;
+
+	framebuffer@9d400000 {
+		compatible = "simple-framebuffer";
+		reg = <0 0x9d400000 0 (1080 * 2246 * 4)>;
+		width = <1080>;
+		height = <2246>;
+		stride = <(1080 * 4)>;
+		format = "a8r8g8b8";
+		status = "okay";
+	};
 };
 
-/* pin yang dikunci firmware; menyentuhnya membuat SoC reset (sama seperti sdm845-mtp) */
+/* pin yang dikunci firmware */
 &tlmm {
 	gpio-reserved-ranges = <0 4>, <81 4>;
 };
 
-/* tampilkan log di framebuffer splash bootloader */
-/ {
-	chosen {
-		#address-cells = <2>;
-		#size-cells = <2>;
-		ranges;
-
-		framebuffer@9d400000 {
-			compatible = "simple-framebuffer";
-			reg = <0 0x9d400000 0 (1080 * 2246 * 4)>;
-			width = <1080>;
-			height = <2246>;
-			stride = <(1080 * 4)>;
-			format = "a8r8g8b8";
-			status = "okay";
-		};
-	};
-};
-
-/* jangan sentuh hardware layar, agar tampilan dari bootloader tetap hidup */
+/* jangan sentuh hardware layar agar framebuffer bootloader tetap tampil */
 &apps_smmu {
 	status = "disabled";
-};
-
-&mdss {
-	status = "disabled";
-};
-
-&dispcc {
-	status = "disabled";
-};
-
-/* tahap 21: penyimpanan UFS (diambil dari device tree beryllium Linaro, pundiramit/linux) */
-&apps_rsc {
-	pm8998-rpmh-regulators {
-		compatible = "qcom,pm8998-rpmh-regulators";
-		qcom,pmic-id = "a";
-
-		vreg_l1a_0p875: ldo1 {
-			regulator-min-microvolt = <880000>;
-			regulator-max-microvolt = <880000>;
-			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
-		};
-
-		vreg_l20a_2p95: ldo20 {
-			regulator-min-microvolt = <2960000>;
-			regulator-max-microvolt = <2968000>;
-			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
-		};
-
-		vreg_l26a_1p2: ldo26 {
-			regulator-min-microvolt = <1200000>;
-			regulator-max-microvolt = <1200000>;
-			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
-			regulator-boot-on;
-		};
-	};
-};
-
-&ufs_mem_hc {
-	status = "okay";
-	reset-gpios = <&tlmm 150 GPIO_ACTIVE_LOW>;
-	vcc-supply = <&vreg_l20a_2p95>;
-	vcc-max-microamp = <800000>;
-};
-
-&ufs_mem_phy {
-	status = "okay";
-	vdda-phy-supply = <&vreg_l1a_0p875>;
-	vdda-pll-supply = <&vreg_l26a_1p2>;
-};
-
-/* peta memori firmware dari downstream */
-/delete-node/ &adsp_mem;
-/delete-node/ &wlan_msa_mem;
-/delete-node/ &mpss_region;
-/delete-node/ &venus_mem;
-/delete-node/ &cdsp_mem;
-/delete-node/ &mba_region;
-/delete-node/ &slpi_mem;
-/delete-node/ &spss_mem;
-/delete-node/ &rmtfs_mem;
-
-/ {
-	reserved-memory {
-		memory@88f00000 { reg = <0 0x88f00000 0 0x1a00000>; no-map; };
-		adsp_mem: memory@8c500000 { reg = <0 0x8c500000 0 0x1e00000>; no-map; };
-		wlan_msa_mem: memory@8e300000 { reg = <0 0x8e300000 0 0x100000>; no-map; };
-		mpss_region: memory@8e400000 { reg = <0 0x8e400000 0 0x7800000>; no-map; };
-		venus_mem: memory@95c00000 { reg = <0 0x95c00000 0 0x500000>; no-map; };
-		cdsp_mem: memory@96100000 { reg = <0 0x96100000 0 0x800000>; no-map; };
-		mba_region: memory@96900000 { reg = <0 0x96900000 0 0x200000>; no-map; };
-		slpi_mem: memory@96b00000 { reg = <0 0x96b00000 0 0x1400000>; no-map; };
-		rmtfs_mem: memory@f6301000 {
-			compatible = "qcom,rmtfs-mem";
-			reg = <0 0xf6301000 0 0x200000>;
-			no-map;
-			qcom,client-id = <1>;
-			qcom,vmid = <15>;
-		};
-	};
 };
